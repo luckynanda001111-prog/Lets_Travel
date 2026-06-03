@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Heritage Map — KolkataLens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="css/map.css"/>
+  <style>
+    #realMap { width:100%; height:560px; border-radius: var(--radius); }
+    .leaflet-popup-content-wrapper {
+      background: #1a1005 !important; border: 1px solid #f5c864 !important;
+      color: #f5ede0 !important; border-radius: 10px !important;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+    }
+    .leaflet-popup-tip { background: #1a1005 !important; }
+    .leaflet-popup-content { margin: 14px 18px !important; }
+    .popup-tag {
+      font-size: 0.68rem; background: rgba(245,200,100,0.15);
+      color: #f5c864; padding: 3px 8px; border-radius: 100px;
+      font-weight: 500; margin-bottom: 6px; display: inline-block;
+    }
+    .popup-name { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 3px; }
+    .popup-loc { font-size: 0.78rem; color: rgba(245,237,224,0.5); margin-bottom: 8px; }
+    .popup-desc { font-size: 0.82rem; color: rgba(245,237,224,0.75); line-height: 1.55; margin-bottom: 10px; }
+    .popup-btn {
+      display: inline-block; background: #f5c864; color: #0a0704;
+      padding: 5px 14px; border-radius: 100px; font-size: 0.78rem;
+      font-weight: 500; text-decoration: none; cursor: pointer; border: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .leaflet-control-zoom a { background: #1a1005 !important; color: #f5c864 !important; border-color: #3a2a0a !important; }
+    .leaflet-control-attribution { background: rgba(10,7,4,0.8) !important; color: rgba(245,237,224,0.4) !important; }
+    .leaflet-control-attribution a { color: rgba(245,200,100,0.6) !important; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">Kolkata<span>Lens</span></a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="explore.html">Explore AI</a></li>
+        <li><a href="map.html" style="color:var(--gold)">Heritage Map</a></li>
+        <li><a href="quiz.html">Quiz</a></li>
+        <li><a href="about.html">About</a></li>
+      </ul>
+      <a href="explore.html" class="btn-nav">Try AI Demo</a>
+      <button class="hamburger" id="hamburger">&#9776;</button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="index.html">Home</a>
+      <a href="explore.html">Explore AI</a>
+      <a href="quiz.html">Quiz</a>
+    </div>
+  </nav>
+
+  <main class="map-page">
+    <div class="map-header">
+      <div>
+        <p class="section-label">Kolkata Heritage Coverage</p>
+        <h1>Kolkata Heritage <em>Map</em></h1>
+        <p class="map-sub">Explore 150+ heritage sites across the City of Joy. Click any pin to learn more.</p>
+      </div>
+      <div class="map-filters">
+        <button class="filter-btn active" data-filter="all">All Sites</button>
+        <button class="filter-btn" data-filter="temple">Temples</button>
+        <button class="filter-btn" data-filter="colonial">Colonial</button>
+        <button class="filter-btn" data-filter="culture">Culture</button>
+        <button class="filter-btn" data-filter="bridge">Bridges</button>
+      </div>
+    </div>
+
+    <div class="map-layout">
+      <!-- REAL LEAFLET MAP -->
+      <div class="map-container" id="mapContainer">
+        <div id="realMap"></div>
+      </div>
+
+      <!-- SITE INFO PANEL -->
+      <div class="map-sidebar">
+        <div class="map-info-card" id="mapInfoCard">
+          <div class="map-info-placeholder">
+            <div style="font-size:2.5rem;margin-bottom:1rem">🗺️</div>
+            <p>Click any <span style="color:var(--gold)">pin</span> on the Kolkata map to explore that heritage site</p>
+            <p style="font-size:0.78rem;color:var(--text3);margin-top:0.5rem">12 featured sites · 150+ total across Kolkata</p>
+          </div>
+        </div>
+
+        <div class="map-stats-grid">
+          <div class="map-stat-card">
+            <div class="map-stat-num">5</div>
+            <div class="map-stat-label">UNESCO Nominated</div>
+          </div>
+          <div class="map-stat-card">
+            <div class="map-stat-num">150+</div>
+            <div class="map-stat-label">Heritage Sites</div>
+          </div>
+          <div class="map-stat-card">
+            <div class="map-stat-num">300+</div>
+            <div class="map-stat-label">Years of History</div>
+          </div>
+          <div class="map-stat-card">
+            <div class="map-stat-num">500+</div>
+            <div class="map-stat-label">AI Stories</div>
+          </div>
+        </div>
+
+        <div class="map-site-list">
+          <p class="section-label" style="margin-bottom:0.75rem">All Featured Sites</p>
+          <div id="siteListItems"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  const SITES_MAP = [
+    { key:'victoria',  name:'Victoria Memorial',      loc:'Maidan, Kolkata',          tag:'British Raj Era',     type:'colonial', icon:'🏛️', lat:22.5448, lng:88.3426, desc:'A magnificent white marble palace built 1906–1921, dedicated to Queen Victoria. Now houses a museum of colonial art and Kolkata\'s history.' },
+    { key:'howrah',    name:'Howrah Bridge',           loc:'Howrah–Kolkata',           tag:'Engineering Marvel',  type:'bridge',   icon:'🌉', lat:22.5851, lng:88.3468, desc:'Iconic cantilever truss bridge built without a single nut or bolt — 26,500 tonnes of riveted high-tensile steel spanning the Hooghly.' },
+    { key:'marble_palace', name:'Marble Palace',      loc:'Muktaram Babu St, N Kolkata', tag:'Zamindar Heritage', type:'colonial', icon:'🏰', lat:22.5833, lng:88.3583, desc:'Built in 1835 by Raja Rajendra Mullick. A neoclassical mansion with marble floors, European sculptures, and a private zoo. Still inhabited by the Mullick family.' },
+    { key:'kalighat',  name:'Kalighat Temple',        loc:'Kalighat, South Kolkata',  tag:'Shakti Peetha',       type:'temple',   icon:'🛕', lat:22.5194, lng:88.3432, desc:'One of 51 Shakti Peethas, this ancient temple of Goddess Kali gave Kolkata its name. A spiritual heart of the city for centuries.' },
+    { key:'indian_coffee_house', name:'Indian Coffee House', loc:'College Street, Kolkata', tag:'Intellectual Heritage', type:'culture', icon:'☕', lat:22.5786, lng:88.3636, desc:'Since 1942, the intellectual soul of Kolkata. Satyajit Ray, Mrinal Sen, and Bengal\'s greatest minds debated art and revolution over coffee here.' },
+    { key:'dakshineswar', name:'Dakshineswar Kali Temple', loc:'Dakshineswar, N Kolkata', tag:'Ramakrishna Legacy', type:'temple', icon:'⛩️', lat:22.6550, lng:88.3578, desc:'Built in 1855 by Rani Rashmoni. The spiritual home of Sri Ramakrishna Paramahansa, built in the stunning Navaratna (nine-tower) style on the Hooghly.' },
+    { key:'college_street', name:'College Street (Boi Para)', loc:'Central Kolkata', tag:'Book Culture',         type:'culture',  icon:'📚', lat:22.5793, lng:88.3640, desc:'One of the world\'s largest book markets. \"Boi Para\" (Book Quarter) has drawn students, scholars, and bibliophiles for over 150 years.' },
+    { key:'jorasanko', name:'Jorasanko Thakurbari',   loc:'North Kolkata',            tag:"Tagore's Home",       type:'culture',  icon:'✍️', lat:22.5878, lng:88.3601, desc:'Birthplace of Rabindranath Tagore, Asia\'s first Nobel Laureate. Now houses Rabindra Bharati University and a remarkable museum.' },
+    { key:'st_pauls',  name:"St. Paul's Cathedral",   loc:'Cathedral Road, Kolkata',  tag:'Gothic Architecture', type:'colonial', icon:'⛪', lat:22.5474, lng:88.3441, desc:'Built 1839–1847. Houses the largest stained glass windows in Asia. A Gothic masterpiece that survived the 1897 earthquake.' },
+    { key:'park_street', name:'Park Street',          loc:'Central Kolkata',          tag:'Cultural Hub',        type:'culture',  icon:'🎭', lat:22.5527, lng:88.3519, desc:'Kolkata\'s cultural heartbeat — home to Flury\'s, Trinca\'s, Mocambo, the South Park Street Cemetery (1767), and legendary Christmas celebrations.' },
+    { key:'tram',      name:'Kolkata Trams (WBTC)',   loc:'Esplanade, Kolkata',       tag:'Living Heritage',     type:'culture',  icon:'🚃', lat:22.5638, lng:88.3481, desc:'Electric trams since 1902 — the only city in India still running trams. A living symbol of Kolkata\'s soul, now lovingly preserved.' },
+    { key:'kumartuli', name:'Kumartuli',              loc:'North Kolkata',            tag:'Artisan Quarter',     type:'culture',  icon:'🎨', lat:22.5960, lng:88.3680, desc:'400-year-old tradition of crafting Goddess Durga idols from Ganges clay. The beating cultural heart of Durga Puja, known worldwide.' },
+    { key:'eden',      name:'Eden Gardens',           loc:'Maidan, Kolkata',          tag:'Historic Ground',     type:'culture',  icon:'🏏', lat:22.5646, lng:88.3430, desc:'Established 1864, one of the world\'s oldest cricket grounds. Kolkata Knight Riders\' fortress and a landmark of the Maidan.' },
+    { key:'belur',     name:'Belur Math',             loc:'Howrah',                   tag:'Ramakrishna Mission', type:'temple',   icon:'🕌', lat:22.6258, lng:88.3603, desc:'Headquarters of the Ramakrishna Mission, founded by Swami Vivekananda in 1899. A unique temple blending Hindu, Islamic, and Christian architecture.' },
+    { key:'nakhoda',   name:'Nakhoda Mosque',        loc:'Chitpur, North Kolkata',   tag:'Mughal Heritage',     type:'culture',  icon:'🕌', lat:22.5800, lng:88.3596, desc:'Kolkata\'s largest mosque, built in 1926. Inspired by Akbar\'s tomb at Sikandra, it can accommodate over 10,000 worshippers.' },
+  ];
+
+  const TYPE_COLORS = {
+    temple:  '#f5c864',
+    colonial:'#9b87f5',
+    culture: '#e87d4a',
+    bridge:  '#5db8e8'
+  };
+
+  // Dark tile layer
+  const map = L.map('realMap', {
+    center: [22.5726, 88.3639],
+    zoom: 13,
+    zoomControl: true,
+    scrollWheelZoom: true
+  });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/">CARTO</a>',
+    subdomains: 'abcd', maxZoom: 19
+  }).addTo(map);
+
+  // River Hooghly highlight
+  const hooghly = L.polyline([
+    [22.66,88.353],[22.655,88.354],[22.645,88.355],[22.635,88.357],
+    [22.625,88.359],[22.615,88.358],[22.605,88.356],[22.595,88.352],
+    [22.585,88.347],[22.575,88.344],[22.565,88.342],[22.555,88.342],
+    [22.545,88.340],[22.535,88.338],[22.525,88.335],[22.515,88.332],
+    [22.505,88.330],[22.495,88.328]
+  ], { color:'#4a90d9', weight:6, opacity:0.35, smoothFactor:1 }).addTo(map);
+
+  let markers = [];
+  let currentFilter = 'all';
+
+  function makeIcon(type) {
+    const color = TYPE_COLORS[type] || '#f5c864';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40">
+      <circle cx="16" cy="16" r="15" fill="${color}" opacity="0.25"/>
+      <circle cx="16" cy="16" r="9" fill="${color}"/>
+      <line x1="16" y1="25" x2="16" y2="38" stroke="${color}" stroke-width="2.5" opacity="0.6"/>
+    </svg>`;
+    return L.divIcon({
+      html: svg, className: '', iconSize: [32, 40], iconAnchor: [16, 38], popupAnchor: [0, -40]
+    });
+  }
+
+  function updateSidebarCard(site) {
+    const color = TYPE_COLORS[site.type] || '#f5c864';
+    document.getElementById('mapInfoCard').innerHTML = `
+      <div class="map-info-content visible">
+        <div class="map-info-img" style="background:linear-gradient(135deg,#1a1005,${color}22);font-size:3rem;display:flex;align-items:center;justify-content:center;height:100px">${site.icon}</div>
+        <div class="map-info-body">
+          <div class="map-info-tag">${site.tag}</div>
+          <div class="map-info-name">${site.name}</div>
+          <div class="map-info-loc">📍 ${site.loc}</div>
+          <div class="map-info-desc">${site.desc}</div>
+          <div class="map-info-actions">
+            <a href="explore.html?site=${site.key}" class="map-info-btn">✨ AI Story</a>
+            <button class="map-info-btn ghost" onclick="map.setView([${site.lat},${site.lng}],16)">📍 Zoom In</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  SITES_MAP.forEach(site => {
+    const marker = L.marker([site.lat, site.lng], { icon: makeIcon(site.type) })
+      .addTo(map)
+      .bindPopup(`
+        <div class="popup-tag">${site.tag}</div>
+        <div class="popup-name">${site.icon} ${site.name}</div>
+        <div class="popup-loc">📍 ${site.loc}</div>
+        <div class="popup-desc">${site.desc}</div>
+        <a href="explore.html?site=${site.key}" class="popup-btn">✨ AI Story</a>
+      `, { maxWidth: 260 });
+    marker._siteType = site.type;
+    marker._siteData = site;
+    marker.on('click', () => updateSidebarCard(site));
+    markers.push(marker);
+  });
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      markers.forEach(m => {
+        if (currentFilter === 'all' || m._siteType === currentFilter) {
+          m.addTo(map);
+        } else {
+          map.removeLayer(m);
+        }
+      });
+    });
+  });
+
+  // Site list in sidebar
+  const listEl = document.getElementById('siteListItems');
+  SITES_MAP.forEach(site => {
+    const div = document.createElement('div');
+    div.className = 'site-list-item';
+    div.innerHTML = `<span class="item-emoji">${site.icon}</span><span class="item-name">${site.name}</span><span class="item-region">${site.loc.split(',')[0]}</span>`;
+    div.addEventListener('click', () => {
+      map.setView([site.lat, site.lng], 16);
+      updateSidebarCard(site);
+    });
+    listEl.appendChild(div);
+  });
+  </script>
+  <script src="js/main.js"></script>
+</body>
+</html>
